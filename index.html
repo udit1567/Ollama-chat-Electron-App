@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'"
+    />
+    <title>Ollama & LangChain Chat</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+          <div class="logo-area">
+            <svg class="sparkle-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L14.8 8.4L21.2 9.6L16.3 14L17.8 20.6L12 17.2L6.2 20.6L7.7 14L2.8 9.6L9.2 8.4L12 2Z" fill="url(#sparkle-grad)" stroke="currentColor" stroke-width="1"/>
+              <defs>
+                <linearGradient id="sparkle-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a78bfa" />
+                  <stop offset="100%" stop-color="#6366f1" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="app-name">OllamaChain</span>
+          </div>
+          <div class="status-indicator">
+            <span id="status-dot" class="status-dot disconnected"></span>
+            <span id="status-text" class="status-text">Connecting...</span>
+          </div>
+        </div>
+
+        <!-- Model Selector Area -->
+        <div class="model-selector-container">
+          <label for="model-select" class="field-label">Active Model</label>
+          <div class="select-wrapper">
+            <select id="model-select">
+              <option value="" disabled selected>No models loaded</option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+        </div>
+
+        <!-- New Chat Button -->
+        <button id="new-chat-btn" class="btn btn-primary new-chat-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          New Conversation
+        </button>
+
+        <!-- Chat History List -->
+        <div class="history-section">
+          <span class="section-title">Conversations</span>
+          <div id="chat-history" class="chat-history-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Sidebar Actions/Footer -->
+        <div class="sidebar-footer">
+          <button id="settings-toggle-btn" class="footer-btn">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            System Prompt
+          </button>
+          <button id="pull-model-trigger-btn" class="footer-btn">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Pull Model
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- Settings Area Drawer (Hidden by default) -->
+        <div id="settings-drawer" class="settings-drawer hidden">
+          <div class="drawer-header">
+            <h3>System Settings</h3>
+            <button id="settings-close-btn" class="close-btn">&times;</button>
+          </div>
+          <div class="drawer-body">
+            <div class="form-group">
+              <label for="system-prompt" class="field-label">Custom System Prompt</label>
+              <textarea id="system-prompt" placeholder="e.g. You are a helpful, expert programming assistant. Format code blocks beautifully."></textarea>
+              <span class="field-helper">Overrides default assistant behavior for new chats.</span>
+            </div>
+            <button id="save-settings-btn" class="btn btn-secondary">Apply System Prompt</button>
+          </div>
+        </div>
+
+        <!-- Active Chat Header -->
+        <header class="chat-header">
+          <div class="active-chat-info">
+            <h2 id="active-chat-title">New Conversation</h2>
+            <p id="active-chat-subtitle">No model selected</p>
+          </div>
+          <button id="clear-chat-btn" class="clear-btn" title="Clear Chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+            Clear Screen
+          </button>
+        </header>
+
+        <!-- Message List Container -->
+        <div id="chat-messages" class="chat-messages-container">
+          <!-- Dynamically populated or empty welcome state -->
+          <div id="welcome-container" class="welcome-container">
+            <div class="welcome-glow"></div>
+            <div class="welcome-logo">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L14.8 8.4L21.2 9.6L16.3 14L17.8 20.6L12 17.2L6.2 20.6L7.7 14L2.8 9.6L9.2 8.4L12 2Z" fill="url(#welcome-grad)" stroke="currentColor" stroke-width="0.5"/>
+                <defs>
+                  <linearGradient id="welcome-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#c084fc" />
+                    <stop offset="50%" stop-color="#818cf8" />
+                    <stop offset="100%" stop-color="#6366f1" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h1>How can I help you today?</h1>
+            <p class="subtitle">Chat with Ollama models locally, powered securely by LangChain.js</p>
+            
+            <div class="suggested-prompts">
+              <div class="prompt-card" data-prompt="Explain asynchronous programming in JavaScript with a simple analogy.">
+                <h4>Explain a Concept</h4>
+                <p>"Explain asynchronous programming in JS with an analogy..."</p>
+              </div>
+              <div class="prompt-card" data-prompt="Write a modern CSS class for a glassmorphic card with cool hover effects.">
+                <h4>Design and Code</h4>
+                <p>"Write CSS for a glassmorphic card with hover effects..."</p>
+              </div>
+              <div class="prompt-card" data-prompt="Help me debug this logic error: I am trying to map over an array of items but get undefined values.">
+                <h4>Debug Code</h4>
+                <p>"Help me debug this: mapping over an array yields undefined..."</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Area -->
+        <footer class="chat-input-area">
+          <div class="input-container-glass">
+            <textarea
+              id="user-input"
+              rows="1"
+              placeholder="Message OllamaChain..."
+              maxlength="8000"
+            ></textarea>
+            <button id="send-btn" class="send-btn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </div>
+          <div class="footer-note">
+            LangChain.js engine &bull; Local Ollama instance
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <!-- PULL MODEL MODAL -->
+    <div id="pull-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Download New Ollama Model</h3>
+          <button id="close-pull-modal-btn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-info">Enter the identifier of the model you want to pull from the Ollama library (e.g., <code>llama3.1</code>, <code>mistral</code>, <code>gemma2</code>, <code>tinydolph</code>).</p>
+          <div class="form-group">
+            <input type="text" id="pull-model-name-input" placeholder="e.g. llama3.1" />
+          </div>
+          
+          <!-- Pull Progress (Hidden until active) -->
+          <div id="pull-status-container" class="pull-status-container hidden">
+            <div class="progress-details">
+              <span id="pull-status-message">Downloading model...</span>
+              <span id="pull-progress-percentage">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="pull-progress-bar-fill" class="progress-bar-fill"></div>
+            </div>
+            <span id="pull-bytes-text" class="bytes-text">0 MB of 0 MB</span>
+          </div>
+          
+          <div class="modal-actions">
+            <button id="cancel-pull-btn" class="btn btn-text">Close</button>
+            <button id="start-pull-btn" class="btn btn-primary">Start Download</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

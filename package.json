@@ -1,0 +1,52 @@
+{
+  "name": "ollam-electron",
+  "version": "1.0.0",
+  "description": "Desktop Chat Client for Ollama utilizing LangChain.js",
+  "license": "ISC",
+  "author": "Udit",
+  "type": "commonjs",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^42.5.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.2.1",
+    "@langchain/ollama": "^1.3.0"
+  },
+  "build": {
+    "appId": "com.ollamachain.chat",
+    "productName": "OllamaChain",
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ]
+    },
+    "dmg": {
+      "title": "OllamaChain Installer",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220,
+          "type": "file"
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}
